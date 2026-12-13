@@ -45,4 +45,4 @@ jobs:
             dist/module.json "dist/foundry-cipher-breach-${RELEASE_TAG}.zip" \
             --verify-tag \
             --title "Cipher Breach ${RELEASE_TAG}" \
-            --notes "Der SL-Werkzeugleistenknopf unterstützt nun auch die Navigationsleiste von Foundry v13. Die Anpassung ist automatisiert geprüft; ein Live-Test mit Foundry v13 und Cyberpunk RED 0.93.1 steht noch aus. Foundry 12.343 und CPR 0.92.4 wurden mit einem vorherigen Modulstand live getestet. Details siehe README."
+            --notes "Foundry 13.351 wurde laut Nutzer live getestet und verifiziert. Ein vorheriger Modulstand wurde mit Foundry 12.343 und Cyberpunk RED 0.92.4 live getestet. Details siehe README."
