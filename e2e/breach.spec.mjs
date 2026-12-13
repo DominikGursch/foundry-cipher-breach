@@ -246,6 +246,37 @@ test("GM can open the breach directly from the primary scene toolbar", async ({ 
   await expect(button).toHaveCount(0);
 });
 
+test("Foundry v13 scene controls show a native GM button and keep it across renders", async ({ page }) => {
+  await mockFoundry(page);
+  await page.evaluate(() => {
+    const root = document.createElement("nav");
+    root.id = "scene-controls";
+    root.innerHTML = '<menu id="scene-controls-layers"><li><button class="control ui-control layer">Tokens</button></li></menu><menu id="scene-controls-tools"></menu>';
+    window.sceneControlClicks = 0;
+    root.addEventListener("click", () => window.sceneControlClicks++);
+    document.body.append(root);
+    Hooks.call("renderSceneControls", {}, root);
+    Hooks.call("renderSceneControls", {}, root.querySelector("#scene-controls-layers"));
+  });
+  const button = page.locator("#scene-controls-layers .cb-scene-launch button");
+  await expect(button).toHaveCount(1);
+  await expect(button).toHaveAttribute("aria-label", "Open Cipher Breach");
+  await expect(button).toHaveClass(/ui-control/);
+  await button.click();
+  await expect(page.locator(".cb-config")).toBeVisible();
+  expect(await page.evaluate(() => window.sceneControlClicks)).toBe(0);
+  await page.locator(".cb-config").locator("..").locator(".cb-close").click();
+  await button.focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator(".cb-config")).toHaveCount(1);
+  await page.locator(".cb-config").locator("..").locator(".cb-close").click();
+  await page.evaluate(() => {
+    game.user = game.users.get("runner");
+    Hooks.call("renderSceneControls", {}, document.querySelector("#scene-controls"));
+  });
+  await expect(button).toHaveCount(0);
+});
+
 test("Foundry adapter restricts launch and interaction and uses core chat for automatic reports", async ({ page }) => {
   await page.clock.install();
   await mockFoundry(page);

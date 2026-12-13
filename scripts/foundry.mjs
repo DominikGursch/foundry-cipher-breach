@@ -142,30 +142,37 @@ Hooks.once("ready", () => {
 
 Hooks.on("renderSceneControls", (_app, html) => {
   const root = html?.[0] ?? html;
-  const list = root?.querySelector?.("ol.main-controls");
+  const layers = root?.matches?.("#scene-controls-layers") ? root : root?.querySelector?.("#scene-controls-layers");
+  const list = layers ?? root?.querySelector?.("ol.main-controls");
   if (!list) {
     console.warn("Cipher Breach | Scene controls toolbar not found; use the settings menu.");
     return;
   }
   list.querySelector(".cb-scene-launch")?.remove();
   if (!game.user.isGM) return;
-  const button = element("li", {
-    className: "scene-control cb-scene-launch",
-    attributes: { role: "button", tabindex: "0", title: t("menuLabel"), "aria-label": t("menuLabel"), "data-tooltip": t("menuLabel") }
-  }, [element("i", { className: "fas fa-terminal", attributes: { "aria-hidden": "true" } })]);
+  const label = t("menuLabel");
+  const button = layers
+    ? element("button", {
+      className: "control ui-control layer icon fas fa-terminal",
+      attributes: { type: "button", title: label, "aria-label": label, "data-tooltip": label }
+    })
+    : element("li", {
+      className: "scene-control cb-scene-launch",
+      attributes: { role: "button", tabindex: "0", title: label, "aria-label": label, "data-tooltip": label }
+    }, [element("i", { className: "fas fa-terminal", attributes: { "aria-hidden": "true" } })]);
   const activate = () => { try { open(); } catch (error) { report(error); } };
   button.addEventListener("click", event => {
     event.stopPropagation();
     activate();
   });
-  button.addEventListener("keydown", event => {
+  if (!layers) button.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       event.stopPropagation();
       activate();
     }
   });
-  list.append(button);
+  list.append(layers ? element("li", { className: "cb-scene-launch" }, [button]) : button);
 });
 
 function renderChat(message, html) {
